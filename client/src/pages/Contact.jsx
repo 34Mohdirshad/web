@@ -22,25 +22,33 @@ const Contact = () => {
     setStatus({ type: '', message: '' });
 
     try {
-      const response = await fetch('http://localhost:5000/api/contact', {
+      // Directly call the free FormSubmit API without needing a backend server
+      const response = await fetch('https://formsubmit.co/ajax/mohdirshadmi36542@gmail.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json'
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          service: formData.service,
+          message: formData.message,
+          _subject: `New Contact Request from ${formData.name}`
+        }),
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data.success) {
         setStatus({ type: 'success', message: 'Message sent successfully! We will get back to you soon.' });
         setFormData({ name: '', email: '', service: '', message: '' });
       } else {
-        setStatus({ type: 'error', message: data.error || 'Something went wrong.' });
+        setStatus({ type: 'error', message: data.message || 'Something went wrong.' });
       }
     } catch (error) {
       console.error('Submit error:', error);
-      setStatus({ type: 'error', message: 'Unable to connect to server. Please try again later.' });
+      setStatus({ type: 'error', message: 'Unable to send message. Please try again later.' });
     } finally {
       setIsSubmitting(false);
     }
